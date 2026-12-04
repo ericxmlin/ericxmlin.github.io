@@ -93,3 +93,9 @@ Review coming soon.
 **Difficulty:** 3/10 · **Workload:** 4/10
 
 Review coming soon.
+
+## 33-124 - Introduction to Astronomy
+
+**Difficulty:** 3/10 · **Workload:** 2/10
+
+Review coming soon.
