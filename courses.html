@@ -7,16 +7,33 @@ description: Eric Lin’s reviews of courses at Carnegie Mellon University.
 
 <h1 class="visually-hidden">Courses</h1>
 
-{% capture reviews %}{% include_relative courses.md %}{% endcapture %}
-{% assign courses = reviews | split: '<!-- course -->' %}
+{% capture category_heading %}
+# {% endcapture %}
+{% capture course_heading %}
+## {% endcapture %}
+{% capture review_text %}
+{% include_relative courses.md %}{% endcapture %}
+{% assign sections = review_text | split: category_heading %}
+{% assign introduction = sections | first | strip %}
 
 <div class="about-cards">
-  {% for course in courses %}
-    {% assign review = course | strip %}
-    {% if review != empty %}
-      <article class="about-card">
-        {{ review | markdownify }}
-      </article>
-    {% endif %}
+  {% if introduction != empty %}
+    <div class="bio">
+      {{ introduction | markdownify }}
+    </div>
+  {% endif %}
+
+  {% for section in sections offset:1 %}
+    {% assign entries = section | split: course_heading %}
+    {% assign category = entries | first | strip %}
+    <section class="about-cards">
+      <h2>{{ category | escape }}</h2>
+
+      {% for course in entries offset:1 %}
+        <article class="about-card">
+          {{ course | prepend: '### ' | markdownify }}
+        </article>
+      {% endfor %}
+    </section>
   {% endfor %}
 </div>
