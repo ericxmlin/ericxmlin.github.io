@@ -47,3 +47,49 @@ Review coming soon.
 **Difficulty:** 4/10 · **Workload:** 4/10
 
 Review coming soon.
+
+# Gen-EDS
+
+## 33-120 - Science and Science Fiction
+
+**Difficulty:** 1/10 · **Workload:** 3/10
+
+Review coming soon.
+
+## 76-107 - Writing about data
+
+**Difficulty:** 2/10 · **Workload:** 4/10
+
+Review coming soon.
+
+## 76-108 - Writing about public problems
+
+**Difficulty:** 3/10 · **Workload:** 4/10
+
+Review coming soon.
+
+# Others
+
+## 38-101 - EUREKA
+
+**Difficulty:** 1/10 · **Workload:** 2/10
+
+Review coming soon.
+
+## 33-121 - Physics I for Science Students
+
+**Difficulty:** 5/10 · **Workload:** 5/10
+
+Review coming soon.
+
+## 33-104 - Experimental Physics
+
+**Difficulty:** 2/10 · **Workload:** 7/10
+
+Review coming soon.
+
+## 33-101 - Black Holes: First Year Seminar
+
+**Difficulty:** 3/10 · **Workload:** 4/10
+
+Review coming soon.
