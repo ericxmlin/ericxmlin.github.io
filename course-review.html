@@ -1,0 +1,27 @@
+---
+layout: portfolio
+title: Course Review
+permalink: /course-review/
+description: Eric Lin’s reviews of courses at Carnegie Mellon University.
+---
+
+<h1 class="visually-hidden">Course Review</h1>
+
+<div class="about-columns">
+  <div class="bio">
+    {% capture reviews %}{% include_relative course-reviews.md %}{% endcapture %}
+    {{ reviews | markdownify }}
+  </div>
+
+  <section class="about-card" aria-labelledby="review-guide-title">
+    <h2 id="review-guide-title">What I cover</h2>
+    <dl>
+      <dt>Workload</dt>
+      <dd>What a typical week looks like.</dd>
+      <dt>Difficulty</dt>
+      <dd>Which topics and assignments took the most effort.</dd>
+      <dt>Takeaways</dt>
+      <dd>What I learned and what I’d do differently.</dd>
+    </dl>
+  </section>
+</div>
