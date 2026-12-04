@@ -6,4 +6,4 @@ I’m an undergraduate at Carnegie Mellon University majoring in Statistics and 
 
 - I am going to be a teaching assistant in Spring 27 for 36-225 "Introduction to Probability Theory".
 
-Some of my hobbies include astrophotography (come see my work on the photos page!), building practical web applications and software tools (on the projects page), chess (I learned chess for five years), reading all kinds of books, watching anime and reading manga, hiking, and playing several video games. 
+Some of my hobbies include astrophotography (come see my work on the photos page!), building practical web applications and software tools, chess (learned for five years), reading all kinds of books, watching anime and reading manga, hiking, and playing several video games. 
