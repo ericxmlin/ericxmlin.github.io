@@ -1,6 +1,6 @@
 <!-- course -->
 
-## 15-112 - Fundamentals of Programming and CS
+## 15-112 - Fundamentals of Programming and Computer Science
 
 **Difficulty:** 6/10   **Workload:** 8/10
 
