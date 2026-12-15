@@ -20,7 +20,7 @@ This is by far the most challenging course I have taken at CMU. You may have alr
 
 **Difficulty:** 7/10 · **Workload:** 6/10
 
-Review coming soon.
+This course covers the fundamentals of discrete mathematics. It was my first proof-based math course, and I really enjoyed the material, as it introduced me to a new way of thinking about mathematics. I often describe these three math courses this way: 21-127 is 80% proofs and 20% computation, 21-241 is 50% proofs and 50% computation, and 21-259 is 20% proofs and 80% computation. The exams require presenting reasoning precisely and thoroughly. Many students lost points for skipping steps or providing vague explanations, even when their overall approach was correct. Professors have a huge effect on the course: Greggo and Irina are both known for giving challenging exams. I really like my professor, Simone, whose lectures were clear and occasionally humorous. He also posted well-organized lecture notes on Canvas and gave fair exams, closely aligned with the homework and lecture materials.
 
 ## 21-241 - Matrices and Linear Transformations
 
