@@ -6,7 +6,7 @@ These reviews reflect my experience taking courses at Carnegie Mellon University
 
 **Difficulty:** 6/10 · **Workload:** 8/10
 
-Review coming soon.
+This course is a great introduction for students with limited prior experience in computer science. It covers fundamental programming concepts and features in Python, with a creative term project at the end of the semester. One thing worth noting is that the grading policy of this course varies from semester to semester. When I took the course, students could skip the final based on their average midterm score. This policy was removed the following semester but brought back a semester later. In general, the quizzes are not particularly difficult. Personally, I found the midterms easier than the quizzes because although they cover a broader range of topics, they tend to test each topic in less depth. I did not take the final, but from what I have heard, its difficulty is comparable to that of the midterms. The workload of this course is relatively heavy, with self-study materials and homework problems assigned every week. I usually spent quite a lot of time completing them, especially because writing and oral sessions require you to thoroughly understand the logic behind your code rather than simply getting it to work. Overall, if AP CSA is the extent of your programming background and you are interested in learning Python, I would say this course is a great starting point.
 
 ## 15-122 - Principles of Imperative Computation
 
