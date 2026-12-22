@@ -8,29 +8,67 @@ description: Astrophotography by Eric Lin.
 <h1 class="visually-hidden">Photos</h1>
 <p class="intro-text">My astrophotography.</p>
 
+{% comment %}
+  上传到 photos/ 即可。文件名中的 - 和 _ 会显示为空格。
+  大图可在 photos/thumbs/ 另放一份同名小图，只在打开灯箱时加载原片。
+{% endcomment %}
 {% assign photo_extensions = ".jpg,.jpeg,.png,.webp,.avif" | split: "," %}
 {% assign gallery_files = site.static_files | sort_natural: "name" %}
-{% assign has_photos = false %}
+{% assign paths = gallery_files | map: "path" %}
+{% assign photo_count = 0 %}
 {% capture photo_cards %}
   {% for file in gallery_files %}
     {% assign folder = file.path | slice: 0, 8 %}
     {% assign extension = file.extname | downcase %}
-    {% if folder == "/photos/" and photo_extensions contains extension %}
-      {% assign has_photos = true %}
-      {% assign caption = file.basename | replace: "-", " " | replace: "_", " " %}
-      <figure class="photo-card">
-        <a href="{{ file.path | relative_url | uri_escape | escape }}" aria-label="Open full-size photo: {{ caption | escape }}">
-          <img src="{{ file.path | relative_url | uri_escape | escape }}" alt="{{ caption | escape }}" loading="lazy" decoding="async">
-        </a>
-        <figcaption>{{ caption | escape }}</figcaption>
-      </figure>
+    {% unless folder == "/photos/" and photo_extensions contains extension %}{% continue %}{% endunless %}
+    {% if file.path contains "/photos/thumbs/" %}{% continue %}{% endif %}
+
+    {% assign photo_count = photo_count | plus: 1 %}
+    {% assign caption = file.basename | replace: "-", " " | replace: "_", " " | escape %}
+    {% assign thumb = file.path | replace_first: "/photos/", "/photos/thumbs/" %}
+    {% assign original = file.path | url_encode | replace: "%2F", "/" | replace: "+", "%20" %}
+    {% assign preview = original %}
+    {% if paths contains thumb %}
+      {% assign preview = original | replace_first: "/photos/", "/photos/thumbs/" %}
     {% endif %}
+
+    <figure class="photo-card">
+      <a href="{{ site.baseurl }}{{ original }}" aria-label="Open full-size photo: {{ caption }}">
+        <img src="{{ site.baseurl }}{{ preview }}" alt="{{ caption }}" decoding="async"
+             loading="{% if photo_count == 1 %}eager{% else %}lazy{% endif %}">
+      </a>
+      <figcaption>{{ caption }}</figcaption>
+    </figure>
   {% endfor %}
 {% endcapture %}
-{% if has_photos %}
-  <div class="photo-grid">
-    {{ photo_cards }}
-  </div>
+
+{% if photo_count > 0 %}
+  <div class="photo-grid">{{ photo_cards }}</div>
+
+  <dialog class="lightbox" aria-label="Photo viewer" hidden>
+    <button class="lightbox-close" type="button" autofocus aria-label="Close photo viewer">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M5 5l14 14M19 5L5 19"/>
+      </svg>
+    </button>
+    <button class="lightbox-prev" type="button" aria-label="Previous photo"{% if photo_count == 1 %} hidden{% endif %}>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M15.5 4l-8 8 8 8"/>
+      </svg>
+    </button>
+    <figure>
+      <img alt="" decoding="async">
+      <figcaption aria-live="polite" aria-atomic="true">
+        <span class="lightbox-title"></span>
+        <span class="lightbox-count"></span>
+      </figcaption>
+    </figure>
+    <button class="lightbox-next" type="button" aria-label="Next photo"{% if photo_count == 1 %} hidden{% endif %}>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M8.5 4l8 8-8 8"/>
+      </svg>
+    </button>
+  </dialog>
 {% else %}
   <p class="photo-empty">Photos will be posted here soon.</p>
 {% endif %}

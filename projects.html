@@ -8,10 +8,16 @@ description: Selected projects by Eric Lin.
 <h1 class="visually-hidden">Projects</h1>
 
 <div class="project-list">
+  <!-- 增加项目时，复制整个 article。链接将覆盖项目卡片。 -->
   <article class="project">
-    <p class="label">Web development</p>
-    <h2>Personal portfolio</h2>
-    <p>I built this responsive, multi-page site with HTML and CSS to share what I’m learning and building. It’s hosted on GitHub Pages.</p>
-    <a href="https://github.com/ericxmlin/ericxmlin.github.io">View source <span aria-hidden="true">↗</span></a>
+    <div class="project-cover" aria-hidden="true">
+      <img src="/planet.svg?v={{ site.time | date: '%s' }}" alt="" width="128" height="128">
+    </div>
+    <div class="project-copy">
+      <p class="label">Web development</p>
+      <h2>Personal portfolio</h2>
+      <p>I built this responsive, multi-page site with HTML and CSS to share what I’m learning and building. It’s hosted on GitHub Pages.</p>
+      <a href="https://github.com/ericxmlin/ericxmlin.github.io">View source <span aria-hidden="true">↗</span></a>
+    </div>
   </article>
 </div>

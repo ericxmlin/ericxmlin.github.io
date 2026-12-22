@@ -1,54 +1,179 @@
-// Forward bookmarks from the original one-page portfolio.
+// 所有链接都有真实网址。没有 Navigation API 时照常打开独立页面。
 const legacyPages = new Map([
-  ["#about", "/about/"],
-  ["#work", "/projects/"],
-  ["#contact", "/contact/"],
+  ["#about", "/about/"], ["#work", "/projects/"], ["#contact", "/contact/"]
 ]);
+const nav = document.querySelector(".navigation");
+const links = [...nav.querySelectorAll("a")];
+const paths = new Set(links.map(link => link.pathname));
+const indicator = nav.querySelector(".indicator");
+const main = document.querySelector("#main");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
 
-const navigationLinks = [...document.querySelectorAll(".navigation a")];
-const pagePaths = new Set(navigationLinks.map((link) => link.pathname));
-const main = document.querySelector("main#main");
+// 用活动链接的位置定位下划线。缩放、换行或字体加载完成后重新计算。
+function positionIndicator() {
+  const active = nav.querySelector("[aria-current]");
+  if (!active) return;
+  const width = Math.round(active.offsetWidth * .68);
+  const x = active.offsetLeft + (active.offsetWidth - width) / 2;
+  const y = active.offsetTop + active.offsetHeight - 3;
+  indicator.style.transform = `translate(${x}px, ${y}px) scaleX(${width})`;
+  nav.classList.add("enhanced");
+}
+positionIndicator();
+if (window.ResizeObserver) {
+  const observer = new ResizeObserver(positionIndicator);
+  links.forEach(link => observer.observe(link));
+}
+window.addEventListener("resize", positionIndicator);
 
-async function showPage(url, signal) {
+// 在原始 Markdown 生成的标题和评分行上增强显示，格式不同就保留原文。
+function styleCourses() {
+  for (const card of main.querySelectorAll(".course")) {
+    const heading = card.querySelector("h3");
+    const title = heading?.textContent.match(/^(\d{2}-\d{3})\s+[-–—]\s+(.+)$/);
+    if (title && !heading.children.length) {
+      const code = document.createElement("span");
+      code.className = "course-code";
+      code.textContent = title[1];
+      heading.replaceChildren(code, " " + title[2]);
+    }
+
+    const row = card.querySelector("h3 + p");
+    const scores = row?.textContent.trim().match(
+      /^Difficulty:\s*(\d+(?:\.\d+)?)\/10\s*·\s*Workload:\s*(\d+(?:\.\d+)?)\/10$/
+    );
+    if (!scores || +scores[1] > 10 || +scores[2] > 10) continue;
+
+    row.className = "ratings";
+    row.replaceChildren();
+    for (const [name, score] of [["Difficulty", scores[1]], ["Workload", scores[2]]]) {
+      const rating = document.createElement("span");
+      const label = document.createElement("strong");
+      const number = document.createElement("span");
+      rating.className = "rating";
+      rating.style.setProperty("--score", Number(score) * 10 + "%");
+      label.textContent = name;
+      number.textContent = score + "/10";
+      rating.append(label, " ", number);
+      row.append(rating);
+    }
+  }
+}
+styleCourses();
+
+// 视差只在精确指针移动时工作，不使用常驻动画循环。
+let art = main.querySelector(".orbit-art");
+window.addEventListener("pointermove", event => {
+  if (!art || reduced.matches || !finePointer.matches) return;
+  art.style.setProperty("--dx", (event.clientX / innerWidth - .5) * 10 + "px");
+  art.style.setProperty("--dy", (event.clientY / innerHeight - .5) * 8 + "px");
+}, { passive: true });
+function centerArt() {
+  art?.style.removeProperty("--dx");
+  art?.style.removeProperty("--dy");
+}
+document.documentElement.addEventListener("pointerleave", centerArt);
+reduced.addEventListener("change", centerArt);
+
+// 悬停和点击共用一次请求。只短暂保存六个固定路径的 HTML，不预先下载相册。
+const pages = new Map();
+function loadPage(url) {
+  const cached = pages.get(url.pathname);
+  if (!url.search && cached && Date.now() - cached.time < 30000) return cached.request;
+  const request = fetch(url, { cache: "no-cache" }).then(response => {
+    if (!response.ok || response.redirected) throw new Error("Page unavailable");
+    return response.text();
+  });
+  if (!url.search) {
+    pages.set(url.pathname, { time: Date.now(), request });
+    request.catch(() => {
+      if (pages.get(url.pathname)?.request === request) pages.delete(url.pathname);
+    });
+  }
+  return request;
+}
+
+function highlight(pathname) {
+  for (const link of links) {
+    if (link.pathname === pathname) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  positionIndicator();
+}
+
+// 只让正文离开、进入。新页加载好后才淡出，避免慢网络下出现白屏。
+let motion;
+function animatePage(outgoing) {
+  if (reduced.matches || !main.animate) return;
+  const settings = getComputedStyle(document.documentElement);
+  const duration = parseFloat(settings.getPropertyValue("--page")); // 单位为 ms
+  const still = { opacity: 1, transform: "none" };
+  const moving = { opacity: .28, transform: `translateY(${outgoing ? -4 : 5}px)` };
+  motion = main.animate(outgoing ? [still, moving] : [moving, still], {
+    easing: outgoing ? "ease-in" : settings.getPropertyValue("--ease").trim(),
+    duration: duration * (outgoing ? .33 : .67),
+    fill: outgoing ? "forwards" : "none"
+  });
+  return motion.finished.catch(() => {});
+}
+
+async function showPage(url, event) {
+  const { signal } = event;
+  motion?.cancel();
+  highlight(url.pathname);
+  signal.addEventListener("abort", () => motion?.cancel(), { once: true });
   try {
-    const response = await fetch(url, { signal });
-    if (!response.ok || response.redirected) throw new Error("Page could not be loaded");
-
-    const nextPage = new DOMParser().parseFromString(await response.text(), "text/html");
-    const nextMain = nextPage.querySelector("main#main");
-    if (!nextMain) throw new Error("Page layout is missing");
+    const html = await loadPage(url);
+    if (signal.aborted) return;
+    const page = new DOMParser().parseFromString(html, "text/html");
+    const content = page.querySelector("main#main");
+    if (!content) throw new Error("Missing main");
+    await animatePage(true);
     if (signal.aborted) return;
 
-    // Keep the existing navigation bar and replace only the page content.
-    main.replaceChildren(...nextMain.childNodes);
-    document.title = nextPage.title;
-    document.body.className = nextPage.body.className;
+    document.dispatchEvent(new Event("portfolio:change"));
+    document.documentElement.classList.add("navigated");
+    main.replaceChildren(...content.childNodes);
+    document.title = page.title;
+    document.body.className = page.body.className;
     document.querySelector('meta[name="description"]').content =
-      nextPage.querySelector('meta[name="description"]')?.content ?? "";
+      page.querySelector('meta[name="description"]')?.content ?? "";
+    art = main.querySelector(".orbit-art");
+    styleCourses();
+    document.dispatchEvent(new Event("portfolio:ready"));
+    motion?.cancel();
 
-    for (const link of navigationLinks) {
-      if (link.pathname === url.pathname) link.setAttribute("aria-current", "page");
-      else link.removeAttribute("aria-current");
-    }
+    // 由浏览器区分新页面、锚点和历史记录，在新高度已知后恢复滚动位置。
+    event.scroll();
+    animatePage(false);
   } catch {
-    // The address bar already points to the destination. Load it normally.
     if (!signal.aborted) location.reload();
   }
 }
 
-const legacyDestination = location.pathname === "/" && legacyPages.get(location.hash);
-if (legacyDestination) {
-  location.replace(legacyDestination);
-} else if (main && typeof window.NavigateEvent?.prototype.intercept === "function") {
-  window.navigation.addEventListener("navigate", (event) => {
+const legacy = location.pathname === "/" && legacyPages.get(location.hash);
+if (legacy) {
+  location.replace(legacy);
+} else if (window.navigation && typeof window.NavigateEvent?.prototype.intercept === "function"
+           && typeof window.NavigateEvent.prototype.scroll === "function") {
+  if (!navigator.connection?.saveData) {
+    for (const link of links) {
+      let timer;
+      link.addEventListener("pointerenter", () => {
+        if (finePointer.matches && link.pathname !== location.pathname) {
+          timer = setTimeout(() => loadPage(new URL(link.href)), 85);
+        }
+      });
+      link.addEventListener("pointerleave", () => clearTimeout(timer));
+    }
+  }
+  window.navigation.addEventListener("navigate", event => {
     if (!event.canIntercept || event.hashChange || event.navigationType === "reload" ||
         event.downloadRequest !== null || event.formData !== null) return;
-
     const url = new URL(event.destination.url);
-    if (url.origin !== location.origin || !pagePaths.has(url.pathname)) return;
+    if (url.origin !== location.origin || !paths.has(url.pathname)) return;
     if (url.pathname === "/" && legacyPages.has(url.hash)) return;
-
-    // The browser handles history, scroll restoration, and focus after the update.
-    event.intercept({ handler: () => showPage(url, event.signal) });
+    event.intercept({ scroll: "manual", handler: () => showPage(url, event) });
   });
 }

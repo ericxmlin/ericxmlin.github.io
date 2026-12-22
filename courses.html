@@ -16,21 +16,29 @@ description: Eric Lin’s reviews of courses at Carnegie Mellon University.
 {% assign sections = review_text | split: category_heading %}
 {% assign introduction = sections | first | strip %}
 
-<div class="about-cards">
+<div class="courses">
   {% if introduction != empty %}
-    <div class="bio">
+    <div class="course-intro">
       {{ introduction | markdownify }}
     </div>
   {% endif %}
 
+  {% comment %} 在 courses.md 里写 # 学科、## 课程、评分和正文。跳转目录自动跟着更新。 {% endcomment %}
+  <nav class="subjects" aria-label="Course subjects">
+    {% for section in sections offset:1 %}
+      {% assign entries = section | split: course_heading %}
+      <a href="#subject-{{ forloop.index }}">{{ entries | first | strip | escape }}</a>
+    {% endfor %}
+  </nav>
+
   {% for section in sections offset:1 %}
     {% assign entries = section | split: course_heading %}
     {% assign category = entries | first | strip %}
-    <section class="about-cards">
+    <section class="subject" id="subject-{{ forloop.index }}">
       <h2>{{ category | escape }}</h2>
 
       {% for course in entries offset:1 %}
-        <article class="about-card">
+        <article class="course">
           {{ course | prepend: '### ' | markdownify }}
         </article>
       {% endfor %}

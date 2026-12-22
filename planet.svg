@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="600" height="600">
+  <defs>
+    <clipPath id="edge"><circle cx="200" cy="200" r="200"/></clipPath>
+    <!-- 蓝色气态行星。扭曲云带，再叠加球面光影与微小颗粒。 -->
+    <linearGradient id="air" x2="0" y2="1">
+      <stop stop-color="#7eabdf"/><stop offset=".4" stop-color="#427ac4"/>
+      <stop offset=".69" stop-color="#23589d"/><stop offset="1" stop-color="#102f6a"/>
+    </linearGradient>
+    <radialGradient id="light" cx=".22" cy=".15" r=".85">
+      <stop stop-color="#f6fbff" stop-opacity=".98"/>
+      <stop offset=".33" stop-color="#b4d6fc" stop-opacity=".42"/>
+      <stop offset=".56" stop-color="#4581d7" stop-opacity=".05"/>
+      <stop offset=".76" stop-color="#0e295b" stop-opacity=".44"/>
+      <stop offset=".97" stop-color="#071830" stop-opacity=".89"/>
+      <stop offset="1" stop-color="#0e254e" stop-opacity=".94"/>
+    </radialGradient>
+    <radialGradient id="rim">
+      <stop offset=".88" stop-color="#9aceff" stop-opacity="0"/>
+      <stop offset=".985" stop-color="#9aceff" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#bfdeff" stop-opacity=".5"/>
+    </radialGradient>
+    <filter id="clouds" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".014 .046" numOctaves="4" seed="23" result="flow"/>
+      <feDisplacementMap in="SourceGraphic" in2="flow" scale="34" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".76" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  <g clip-path="url(#edge)">
+    <path fill="url(#air)" d="M0 0h400v400H0z"/>
+    <g transform="rotate(-24 200 200)" filter="url(#clouds)" fill="none">
+      <g stroke="#b1d6ff">
+        <path d="M10 1Q175 142 390 0" stroke-width="23" opacity=".57"/>
+        <path d="M-3 39Q180 183 410 43" stroke-width="6" opacity=".7"/>
+        <path d="M-10 59Q178 205 410 64" stroke-width="22" opacity=".33"/>
+        <path d="M-20 110Q162 246 420 123" stroke-width="9" opacity=".53"/>
+        <path d="M-20 134Q165 277 428 141" stroke-width="23" opacity=".3"/>
+        <path d="M-20 168Q196 288 440 165" stroke-width="5" opacity=".55"/>
+        <path d="M-20 202Q197 327 425 194" stroke-width="33" opacity=".35"/>
+        <path d="M-10 265Q174 377 440 231" stroke-width="7" opacity=".36"/>
+        <path d="M-20 296Q192 409 411 275" stroke-width="23" opacity=".54"/>
+      </g>
+      <g stroke="#153579" opacity=".38">
+        <path d="M-30 16Q159 186 417 16M-20 83Q182 226 426 99M-10 234Q244 368 420 201" stroke-width="14"/>
+        <path d="M-30 70Q180 222 414 70M-10 121Q157 268 429 125M-10 203Q135 310 429 198" stroke-width="4"/>
+      </g>
+    </g>
+    <circle cx="200" cy="200" r="200" fill="url(#light)"/>
+    <circle cx="200" cy="200" r="200" fill="url(#rim)"/>
+    <path d="M0 0h400v400H0z" filter="url(#grain)" opacity=".14"/>
+  </g>
+</svg>

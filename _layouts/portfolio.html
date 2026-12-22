@@ -5,9 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{{ page.description | escape }}">
   <title>{{ page.title | escape }} · Eric Lin</title>
-  <link rel="stylesheet" href="/styles.css?v=about-cards-1">
-  <link rel="icon" type="image/png" href="/favicon.png">
-  <script type="module" src="/navigation.js"></script>
+  {% comment %} 构建时间用作版本号，样式和脚本会一起更新。 {% endcomment %}
+  {% assign version = site.time | date: "%s" %}
+  <link rel="stylesheet" href="/styles.css?v={{ version }}">
+  <link rel="icon" href="/favicon.png">
+  <script type="module" src="/navigation.js?v={{ version }}"></script>
+  <script type="module" src="/gallery.js?v={{ version }}"></script>
 </head>
 <body class="{% if page.url == '/' %}home-page{% else %}content-page{% endif %}">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -20,6 +23,7 @@
       <a href="/photos/"{% if page.url == '/photos/' %} aria-current="page"{% endif %}>Photos</a>
       <a href="/courses/"{% if page.url == '/courses/' %} aria-current="page"{% endif %}>Courses</a>
       <a href="/contact/"{% if page.url == '/contact/' %} aria-current="page"{% endif %}>Contact</a>
+      <span class="indicator" aria-hidden="true"></span>
     </nav>
   </header>
 
