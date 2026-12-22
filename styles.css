@@ -198,24 +198,25 @@ main:focus { outline: 0; }
 .links a:hover span { transform: translateX(3px); }
 .links a[href^="https"]:hover span, .project:hover a span { transform: translate(2px,-2px); }
 
-/* 04 行星。外部 SVG 绘制静态纹理，三颗卫星分别沿 SVG 中的三条椭圆线运行。 */
+/* 04 行星。固定原来的方形占位，画布多留 18px 给视差，切换时不改变布局。 */
 .orbit-art {
+  position: relative;
   width: min(100%, 38rem, max(18rem, 100svh - 13.5rem));
   justify-self: end;
   aspect-ratio: 1;
-  transition: transform .52s var(--ease);
-  transform: translate(var(--dx, 0px), var(--dy, 0px));
+  pointer-events: none;
 }
 .orbit-art svg { display: block; width: 100%; height: auto; }
-.satellite { offset-distance: var(--start); offset-rotate: 0deg; offset-anchor: center; transform-box: fill-box; }
-.satellite.a { offset-path: url("#ring-a"); --start: 45%; --period: 78s; }
-.satellite.b { offset-path: url("#ring-b"); --start: 58%; --period: 58s; }
-.satellite.c { offset-path: url("#ring-c"); --start: 17%; --period: 97s; }
-@keyframes orbit { to { offset-distance: calc(var(--start) + 100%); } }
+.orbit-art canvas {
+  position: absolute;
+  inset: -18px;
+  width: calc(100% + 36px);
+  height: calc(100% + 36px);
+}
+.orbit-art.is-live svg { visibility: hidden; }
 @keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  .satellite { animation: orbit var(--period) linear infinite; }
-  html:not(.navigated) .identity > *, html:not(.navigated) .orbit-art svg,
+  html:not(.navigated) .identity > *, html:not(.navigated) .orbit-art,
   html:not(.navigated) .content-page main { animation: enter var(--intro) var(--ease) backwards; }
   html:not(.navigated) .identity h1 { animation-delay: 45ms; }
   html:not(.navigated) .identity .intro-text { animation-delay: 85ms; }

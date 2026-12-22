@@ -1,5 +1,6 @@
-{% comment %} 轨道中心是 (300, 300)。同一条线供轨道绘制和卫星运动使用。 {% endcomment %}
+{% comment %} 首页专用。脚本未加载或 Canvas 不可用时，保留静态 SVG。 {% endcomment %}
 <div class="orbit-art" aria-hidden="true">
+  <canvas></canvas>
   <svg viewBox="0 0 600 600" fill="none" focusable="false">
     <defs>
       <path id="star" d="M0 -12 Q1.2 -1.2 10 0 Q1.2 1.2 0 12 Q-1.2 1.2 -10 0 Q-1.2 -1.2 0 -12Z"/>
@@ -17,7 +18,7 @@
       <clipPath id="disc"><circle r="120"/></clipPath>
       <clipPath id="front"><rect x="-300" width="600" height="150"/></clipPath>
     </defs>
-    <!-- 刻度和星点只做静态绘制 -->
+    <!-- 静态后备图与 orbit.js 共用 600 × 600 坐标系。 -->
     <g transform="translate(300 300)" stroke="#839cbd">
       <circle r="246" stroke-dasharray="1 7" stroke-linecap="round" opacity=".68"/>
       <g stroke-width="1.2">
@@ -45,18 +46,25 @@
       <circle cx="440" cy="359" r="2.4"/><circle cx="523" cy="268" r="1.3"/>
     </g>
     <g transform="translate(300 300)">
-      <!-- 卫星公转周期和起点见 styles.css 里的 .satellite。 -->
+      <g transform="rotate(-3)">
+        <ellipse rx="168" ry="63" stroke="#8ca7ca" opacity=".6"/>
+        <circle cx="159.8" cy="19.47" r="6" fill="url(#moon)"/>
+      </g>
+      <g transform="rotate(74)">
+        <ellipse rx="190" ry="115" stroke="#8ca7ca" opacity=".44"/>
+        <circle cx="190" r="9" fill="url(#ink)"/>
+      </g>
       <g transform="rotate(-68)">
         <use href="#ring-c" stroke="#8ca7ca" opacity=".75"/>
-        <circle class="satellite c" fill="url(#ink)" r="7"/>
+        <circle cx="204.65" cy="53.8" fill="url(#ink)" r="7"/>
       </g>
       <g transform="rotate(33)">
         <use href="#ring-b" stroke="#7294c0" opacity=".85"/>
-        <circle class="satellite b" fill="url(#moon)" r="12"/>
+        <circle cx="-223.82" cy="-61.01" fill="url(#moon)" r="12"/>
       </g>
       <g transform="rotate(-24)">
         <use href="#ring-a" stroke="#4d78ad" stroke-width="1.3"/>
-        <circle id="outer-moon" class="satellite a" fill="url(#ink)" r="16"/>
+        <circle id="outer-moon" cx="-250.3" cy="42.75" fill="url(#ink)" r="16"/>
       </g>
       <!-- 前半圈经过行星正面，后半圈由行星自然遮挡。 -->
       <image href="/planet.svg?v={{ site.time | date: '%s' }}" x="-120" y="-120" width="240" height="240"/>

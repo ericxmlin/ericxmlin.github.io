@@ -62,19 +62,27 @@ function styleCourses() {
 }
 styleCourses();
 
-// 视差只在精确指针移动时工作，不使用常驻动画循环。
-let art = main.querySelector(".orbit-art");
-window.addEventListener("pointermove", event => {
-  if (!art || reduced.matches || !finePointer.matches) return;
-  art.style.setProperty("--dx", (event.clientX / innerWidth - .5) * 10 + "px");
-  art.style.setProperty("--dy", (event.clientY / innerHeight - .5) * 8 + "px");
-}, { passive: true });
-function centerArt() {
-  art?.style.removeProperty("--dx");
-  art?.style.removeProperty("--dy");
+// 首页才加载行星模块。沿用本次构建的版本号，避免更新后命中旧脚本。
+let stopOrbit;
+async function startOrbit() {
+  const art = main.querySelector(".orbit-art");
+  if (!art) return;
+  try {
+    const url = new URL("./orbit.js", import.meta.url);
+    url.search = new URL(import.meta.url).search;
+    const { mountOrbit } = await import(url.href);
+    // 模块下载期间，访客可能已经切到另一个页面。
+    if (art.isConnected && !stopOrbit) stopOrbit = mountOrbit(art);
+  } catch (error) {
+    console.warn("行星动画未能加载，保留静态图。", error);
+  }
 }
-document.documentElement.addEventListener("pointerleave", centerArt);
-reduced.addEventListener("change", centerArt);
+document.addEventListener("portfolio:change", () => {
+  stopOrbit?.();
+  stopOrbit = undefined;
+});
+document.addEventListener("portfolio:ready", startOrbit);
+startOrbit();
 
 // 悬停和点击共用一次请求。只短暂保存六个固定路径的 HTML，不预先下载相册。
 const pages = new Map();
@@ -110,7 +118,9 @@ function animatePage(outgoing) {
   const duration = parseFloat(settings.getPropertyValue("--page")); // 单位为 ms
   const still = { opacity: 1, transform: "none" };
   const moving = { opacity: .28, transform: `translateY(${outgoing ? -4 : 5}px)` };
-  motion = main.animate(outgoing ? [still, moving] : [moving, still], {
+  // 首页只移动内部内容，避免撑满视口的 main 在入场时多出 5px 滚动空间。
+  const target = main.querySelector(".home-intro") ?? main;
+  motion = target.animate(outgoing ? [still, moving] : [moving, still], {
     easing: outgoing ? "ease-in" : settings.getPropertyValue("--ease").trim(),
     duration: duration * (outgoing ? .33 : .67),
     fill: outgoing ? "forwards" : "none"
@@ -139,7 +149,6 @@ async function showPage(url, event) {
     document.body.className = page.body.className;
     document.querySelector('meta[name="description"]').content =
       page.querySelector('meta[name="description"]')?.content ?? "";
-    art = main.querySelector(".orbit-art");
     styleCourses();
     document.dispatchEvent(new Event("portfolio:ready"));
     motion?.cancel();
