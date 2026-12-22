@@ -196,7 +196,8 @@ main:focus { outline: 0; }
 }
 .links a[href^="https"], .project a { text-decoration: none; }
 .links a:hover span { transform: translateX(3px); }
-.links a[href^="https"]:hover span, .project:hover a span { transform: translate(2px,-2px); }
+.project:hover a span { transform: translateX(3px); }
+.links a[href^="https"]:hover span, .project:hover a[href^="https"] span { transform: translate(2px,-2px); }
 
 /* 04 行星。固定原来的方形占位，画布多留 18px 给视差，切换时不改变布局。 */
 .orbit-art {
@@ -276,6 +277,8 @@ main:focus { outline: 0; }
 /* 06 项目与联系 */
 .project-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
 .project {
+  display: flex;
+  flex-direction: column;
   position: relative;
   padding: 0;
   overflow: hidden;
@@ -309,10 +312,30 @@ main:focus { outline: 0; }
 }
 .project-cover::before { z-index: -1; width: 67%; aspect-ratio: 1.6; transform: rotate(32deg); }
 .project-cover::after { z-index: 0; }
-.project-copy { padding: clamp(1.5rem, 3vw, 2.75rem); }
+/* 论文卡片使用原图的局部作为封面，不修改论文里的地图。 */
+.project-map { background: #213652; }
+.project-map::before, .project-map::after { content: none; }
+.project-map img {
+  position: absolute;
+  width: max(125%, 34rem);
+  height: auto;
+  border-radius: 0;
+  left: 50%;
+  top: 61%;
+  transform: translate(-50%, -70.6%);
+  opacity: .86;
+}
+.project-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+}
 .project-copy h2, .contact-card h2 { font-size: clamp(1.6rem, 2.5vw, 2rem); margin-block: .6rem; }
 .project-copy > p:not(.label), .contact-card p { font-size: 1.07rem; line-height: 1.7; max-width: 50ch; }
-.project a { margin-top: 1rem; }
+.project-copy > p:not(.label) { margin-bottom: 1rem; }
+.project a { margin-top: auto; }
 .project a::after { content: ""; position: absolute; inset: 0; z-index: 2; }
 .project:focus-within { outline: 2px solid var(--blue); outline-offset: 4px; }
 @media (hover: hover) {
