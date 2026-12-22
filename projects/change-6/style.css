@@ -16,7 +16,10 @@
 :root {
   --reading-width: 68rem;
   --serif: "Source Serif", Georgia, serif;
+  --header-space: 1.25rem; /* 章节跳转和侧栏只留少量顶边距 */
 }
+/* 仅在论文页让顶部导航随正文滚走。 */
+.site-header { position: static; }
 body:has(dialog[open]) { overflow: hidden; }
 .wrap { max-width: var(--reading-width); }
 .keep { white-space: nowrap; }
@@ -260,7 +263,7 @@ dialog button { color: var(--blue); font-weight: 600; }
 .viewport img { display: block; max-height: calc(96dvh - 3.5rem); max-width: 96vw; width: auto; cursor: zoom-in; margin: auto; }
 dialog.large img { max-width: none; max-height: none; cursor: zoom-out; }
 
-/* 05 平板和手机。全站导航向上滚出屏幕，目录留在顶部，避免两者重叠。 */
+/* 05 窄屏目录放在正文上方，随页面滚动，不遮挡阅读。 */
 @media (max-width: 62rem) {
   .layout { grid-template-columns: 14.5rem minmax(0, 1fr); gap: 2rem; }
   .rail { padding-inline: .55rem; }
@@ -269,14 +272,11 @@ dialog.large img { max-width: none; max-height: none; cursor: zoom-out; }
   .equation { font-size: 1rem; }
 }
 @media (max-width: 53rem) {
-  html { scroll-padding-top: 4.7rem; }
-  .site-header { position: relative; }
   .wrap { max-width: 43rem; }
   .layout { display: block; padding-top: 1.45rem; }
   .rail {
-    top: .5rem;
-    z-index: 8;
-    max-height: 78dvh;
+    position: static;
+    max-height: none;
     margin-bottom: 1.8rem;
     padding: 0 .7rem;
   }
