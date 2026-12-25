@@ -1,0 +1,24 @@
+/* 与嫦娥六号论文共用阅读布局，只调整本文的期刊信息、图表目录和双图。 */
+.heading h1 { max-width: 33ch; }
+.byline .publication { display: flex; align-items: center; gap: 1rem; }
+.byline .publication a { color: var(--blue); }
+.byline .publication a:hover { text-decoration: underline; }
+.pop { width: min(100%, 25rem); }
+.figlist { grid-template-rows: repeat(3, auto); margin: 0; }
+#fig-6 .zoom + .zoom { margin-top: .75rem; }
+article sub { line-height: 0; }
+article a.figure-link { white-space: nowrap; }
+.refs { margin: 0; }
+.refs .back { display: inline-flex; align-items: center; gap: .15em; vertical-align: middle; }
+
+@media (max-width: 39rem) {
+  .byline .publication { flex-basis: 100%; gap: .8rem; }
+  .byline .publication a { flex-basis: auto; }
+  .byline .publication a:first-child { padding: 0; border: 0; }
+  .pop .figlist { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; }
+  .figlist a { padding-block: .66rem; }
+}
+@media print {
+  #fig-6 .zoom img { max-height: 93mm; }
+  .byline .publication a:last-child { display: none; }
+}

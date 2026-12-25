@@ -325,6 +325,25 @@ main:focus { outline: 0; }
   transform: translate(-50%, -70.6%);
   opacity: .86;
 }
+/* 火星项目独占最后一行时，封面与文字并排。 */
+@media (min-width: 47.01rem) {
+  .project-mars:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 40% minmax(0, 1fr);
+  }
+}
+.project-mars h2 { text-wrap: balance; }
+.mars-cover { background: #06090e; }
+.mars-cover::before, .mars-cover::after { content: none; }
+.mars-cover img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 68%;
+  border-radius: 0;
+}
 .project-copy {
   display: flex;
   flex-direction: column;
